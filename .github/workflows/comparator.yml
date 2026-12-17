@@ -39,4 +39,4 @@ jobs:
           echo "$RUNNER_TEMP/lean-4.37.0-linux/bin" >> "$GITHUB_PATH"
           bwrap --version
       - name: Check the statements, axioms and six kernel reports
-        run: python3 verify.py
+        run: python3 verify.py --controls

@@ -3,10 +3,22 @@
   "solution_module": "Solution",
   "theorem_names": [
     "Paper.usual",
+    "Paper.centralCounts",
     "Paper.cutoff",
     "Paper.fixed",
     "Paper.minimum",
-    "Paper.symmetric"
+    "Paper.distinctVisits",
+    "Paper.visits",
+    "Paper.surplus",
+    "Paper.extra",
+    "Paper.symmetric",
+    "Paper.affine",
+    "Paper.binary",
+    "Paper.exceptional",
+    "Paper.degreeThree",
+    "Paper.degreeFour",
+    "Paper.encoding",
+    "Paper.separation"
   ],
   "permitted_axioms": [
     "propext",

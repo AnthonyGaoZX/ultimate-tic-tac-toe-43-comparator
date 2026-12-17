@@ -71,6 +71,39 @@ def check_report(report, names):
         require(val['judgement'] == 'success', key)
 
 
+def mutate(work, mode):
+    if mode == 'deadline':
+        path = work / 'Challenge.lean'
+        src = path.read_text('utf-8')
+        original = 'exactTime ordinary 43'
+        require(src.count(original) == 1, 'expected a unique deadline')
+        changed = src.replace(original, 'exactTime ordinary 41')
+    else:
+        require(mode == 'missing', 'unknown control')
+        path = work / 'Solution.lean'
+        src = path.read_text('utf-8')
+        goal = 'theorem usual : exactTime ordinary 43'
+        require(src.count(goal) == 1, 'expected one main theorem')
+        start = src.index(' := by\n', src.index(goal))
+        stop = src.index('\nend\nend Paper', start)
+        changed = src[:start] + ' := by sorry\n' + src[stop:]
+    path.write_bytes(changed.encode('utf-8'))
+
+
+def expect_rejection(mode, code, report):
+    require(code == 1 and report['judgement'] == 'failure', 'control was not rejected')
+    r = report['report']
+    for stage in ['resolve_dependencies','build_challenge','build_solution','export_challenge','export_solution']:
+        require(r[stage]['judgement'] == 'success', 'control failed before comparison: ' + stage)
+    stage = 'compare_statements' if mode == 'deadline' else 'check_axioms'
+    require(r[stage]['judgement'] == 'failure', 'incorrect rejection stage')
+    if mode == 'missing':
+        require(r['compare_statements']['judgement'] == 'success', 'control changed the statement')
+    error = r[stage]['output']['str']['string']
+    require(('Paper.usual' if mode == 'deadline' else 'sorryAx') in error, error)
+    print('PASS negative control', mode, stage, error, flush=True)
+
+
 def main():
     require(sys.platform.startswith('linux'), 'Use Linux with bubblewrap and Lean 4.37.0')
     with tempfile.TemporaryDirectory(prefix='uttt-') as tmp:
@@ -88,6 +121,16 @@ def main():
         require(report['sandboxed'] is True, 'sandbox required')
         check_report(report, names)
         print('PASS', len(names), 'statements,', len(KERNELS), 'kernel checks, sandbox enabled')
+
+        if sys.argv[1:] == ['--controls']:
+            for mode in ['deadline', 'missing']:
+                test = Path(tmp) / mode
+                require(prepare(test, Path(tmp) / 'source') == names, 'changed inputs')
+                mutate(test, mode)
+                proc = subprocess.run(['lake','comparator','--json'], cwd=test, stdout=subprocess.PIPE)
+                result = json.loads(proc.stdout)
+                require(result['sandboxed'] is True, 'control must be sandboxed')
+                expect_rejection(mode, proc.returncode, result)
 
 
 if __name__ == '__main__':
