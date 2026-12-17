@@ -1,0 +1,15 @@
+name = "UtttProof"
+version = "1.0.0"
+defaultTargets = ["Solution"]
+
+[[lean_lib]]
+name = "Triples"
+
+[[lean_lib]]
+name = "VisitControl"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"

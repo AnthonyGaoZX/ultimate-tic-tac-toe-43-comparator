@@ -1,0 +1,42 @@
+name: Lean Comparator
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.lean'
+      - 'lean-toolchain'
+      - 'lake*'
+      - '*.json'
+      - 'verify.py'
+      - '.github/workflows/comparator.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  compare:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - name: Read the exact public revision
+        run: |
+          set -euo pipefail
+          git init --quiet .
+          git fetch -q --depth=1 "https://github.com/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install the pinned Lean release and bubblewrap
+        run: |
+          set -euo pipefail
+          if ! command -v bwrap >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          cd "$RUNNER_TEMP"
+          curl --fail --location --retry 4 -o lean.tar.zst https://github.com/leanprover/lean4/releases/download/v4.37.0/lean-4.37.0-linux.tar.zst
+          echo "7b808df6098591a7f3ce1d473e7a6d55043683fc9fb35242db744ce871f25a43  lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf lean.tar.zst
+          echo "$RUNNER_TEMP/lean-4.37.0-linux/bin" >> "$GITHUB_PATH"
+          bwrap --version
+      - name: Check the statements, axioms and six kernel reports
+        run: python3 verify.py
