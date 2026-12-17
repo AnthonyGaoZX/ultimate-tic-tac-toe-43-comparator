@@ -1,0 +1,15 @@
+{
+  "source": "https://github.com/AnthonyGaoZX/ultimate-tic-tac-toe-43-comparator/actions/runs/50130371593/job/154575760125",
+  "comparator_commit": "3335551203f2e00221203180993c93e3cd40cbda",
+  "proof_commit": "7bc173db0c11b2ac9ddb972bf2a33eae36f8e206",
+  "runner": "ubuntu-22.04",
+  "toolchain": "leanprover/lean4:v4.37.0",
+  "command": "python3 verify.py --controls",
+  "conclusion": "success",
+  "report": "comparator.json",
+  "log_lines": [
+    "PASS 17 statements, 6 kernel checks, sandbox enabled",
+    "PASS negative control deadline compare_statements Challenge and solution theorem statement do not match: 'Paper.usual'",
+    "PASS negative control missing check_axioms Illegal axiom detected: 'sorryAx'"
+  ]
+}

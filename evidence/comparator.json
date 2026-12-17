@@ -1,0 +1,74 @@
+{"version": "0.1.0",
+ "sandboxed": true,
+ "report":
+ {"resolve_dependencies":
+  {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+  "kernel_reports":
+  {"nanoda":
+   {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+   "lean4lean":
+   {"output": {"proc": {"stdout": "checked 5708 declarations\n", "stderr": ""}},
+    "judgement": "success"},
+   "con-ron":
+   {"output":
+    {"proc":
+     {"stdout": "con-ron: accepted 5711 declarations (--verified)\n",
+      "stderr":
+      "con-ron: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul\n"}},
+    "judgement": "success"},
+   "con-leche":
+   {"output":
+    {"proc":
+     {"stdout": "con-leche: accepted 5711 declarations (--verified)\n",
+      "stderr":
+      "con-leche: 2 declarations hoisted ahead of the pinned Nat operations they ground: Nat.mul._f, Nat.mul\ncon-leche: stats: phases: parse 0.1s (index 0.0s), check 1.9s\ncon-leche: stats: check pool: 1.920s wall, 4 workers, 5712 records, busy 7.609s (99.0%); tail 0.038s after the last start, 4 busy then, 0.088s worker-time in it (57.3%)\ncon-leche: stats: peak RSS 0.26 GiB\n"}},
+    "judgement": "success"},
+   "Lean paranoid":
+   {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+   "Lean default":
+   {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"}},
+  "export_solution":
+  {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+  "export_challenge":
+  {"output": {"proc": {"stdout": "", "stderr": ""}}, "judgement": "success"},
+  "config":
+  {"theorem_names":
+   ["Paper.usual",
+    "Paper.centralCounts",
+    "Paper.cutoff",
+    "Paper.fixed",
+    "Paper.minimum",
+    "Paper.distinctVisits",
+    "Paper.visits",
+    "Paper.surplus",
+    "Paper.extra",
+    "Paper.symmetric",
+    "Paper.affine",
+    "Paper.binary",
+    "Paper.exceptional",
+    "Paper.degreeThree",
+    "Paper.degreeFour",
+    "Paper.encoding",
+    "Paper.separation"],
+   "solution_module": "Solution",
+   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+   "definition_names": null,
+   "challenge_module": "Challenge"},
+  "compare_statements":
+  {"output": {"str": {"string": ""}}, "judgement": "success"},
+  "check_axioms": {"output": {"str": {"string": ""}}, "judgement": "success"},
+  "build_solution":
+  {"output":
+   {"proc":
+    {"stdout":
+     "✔ [5/137] Built Triples.Count (545ms)\n✔ [7/137] Built Triples.Vectors (257ms)\n✔ [9/137] Built Triples.Route (490ms)\nℹ [11/137] Built VisitControl (1.1s)\ninfo: VisitControl.lean:556:0: 'VisitControl.scatter' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: VisitControl.lean:557:0: 'VisitControl.scatter_first' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: VisitControl.lean:558:0: 'VisitControl.visit_bound' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: VisitControl.lean:559:0: 'VisitControl.visit_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: VisitControl.lean:560:0: 'VisitControl.capacity' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: VisitControl.lean:561:0: 'VisitControl.two_extra' depends on axioms: [propext, Classical.choice, Quot.sound]\n✔ [13/137] Built Triples.Geometry (601ms)\n✔ [15/137] Built Triples.Game (627ms)\n✔ [17/137] Built Triples.Spread (735ms)\n✔ [19/137] Built Triples.Charges (810ms)\n✔ [21/137] Built Triples.Lock (755ms)\n✔ [23/137] Built Triples.Bonus (1.0s)\n✔ [25/137] Built Triples.Combine (371ms)\n✔ [27/137] Built Triples.Core (439ms)\n✔ [29/137] Built Triples.Arena (452ms)\n✔ [31/137] Built Triples.Contain (453ms)\n✔ [33/137] Built Triples.Pivot (425ms)\n✔ [35/137] Built Triples.Wheel (503ms)\n✔ [37/137] Built Triples.Twin (640ms)\n✔ [39/137] Built Triples.Middle (602ms)\n✔ [41/137] Built Triples.Deviation (954ms)\n✔ [43/137] Built Triples.Loop (579ms)\n✔ [45/137] Built Triples.Bridge (398ms)\n✔ [47/137] Built Triples.Opening (380ms)\n✔ [49/137] Built Triples.LastChoice (494ms)\n✔ [51/137] Built Triples.Tail (612ms)\n✔ [53/137] Built Triples.Frame (439ms)\n✔ [55/137] Built Triples.Lower (709ms)\n✔ [57/137] Built Triples.Offense (474ms)\n✔ [59/137] Built Triples.Exchange (570ms)\n✔ [61/137] Built Triples.Special (502ms)\n✔ [63/137] Built Triples.Launch (468ms)\nℹ [65/137] Built Triples.Criterion (462ms)\ninfo: Triples/Criterion.lean:164:0: 'Triples.criterion' depends on axioms: [propext, Classical.choice, Quot.sound]\n✔ [67/137] Built Triples.Relabel (448ms)\nℹ [69/137] Built Triples.Nine (1.0s)\ninfo: Triples/Nine.lean:121:0: 'Triples.Nine.nine' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Nine.lean:122:0: 'Triples.Nine.by45' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [71/137] Built Triples.Split (587ms)\ninfo: Triples/Split.lean:136:0: 'Triples.threshold_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Split.lean:137:0: 'Triples.fast_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Split.lean:199:0: 'Triples.dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Split.lean:200:0: 'Triples.first_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [73/137] Built Triples.Design (653ms)\ninfo: Triples/Design.lean:125:0: 'Triples.design' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [74/137] Built Triples.Range (618ms)\ninfo: Triples/Range.lean:149:0: 'Triples.fixed_double' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Range.lean:150:0: 'Triples.classification' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [77/137] Built Triples.Matching (493ms)\ninfo: Triples/Matching.lean:125:0: 'Triples.Matching.cover_iff' depends on axioms: [propext, Classical.choice, Quot.sound]\n✔ [79/137] Built Triples.Cone (819ms)\n✔ [80/137] Built Triples.Quasigroup (491ms)\nℹ [81/137] Built Triples.Uneven (2.1s)\ninfo: Triples/Uneven.lean:81:0: 'Triples.Uneven.uneven' depends on axioms: [propext, Classical.choice, Quot.sound]\n✔ [85/137] Built Triples.Hub (356ms)\nℹ [86/137] Built Triples.Fano (1.2s)\ninfo: Triples/Fano.lean:93:0: 'Triples.Fano.fano' depends on axioms: [propext, Classical.choice, Quot.sound]\n✔ [87/137] Built Triples.Twist (427ms)\n✔ [90/137] Built Triples.Orbits (331ms)\nℹ [93/137] Built Triples.Binary (740ms)\ninfo: Triples/Binary.lean:167:0: 'Triples.Binary.projective_time' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [94/137] Built Triples.VertexCover (579ms)\ninfo: Triples/VertexCover.lean:159:0: 'Triples.Cone.vertex_cover' depends on axioms: [propext, Classical.choice, Quot.sound]\n✔ [97/137] Built Triples.Sides (464ms)\nℹ [99/137] Built Triples.Degree (335ms)\ninfo: Triples/Degree.lean:72:0: 'Triples.Cone.degree_four' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [100/137] Built Triples.Ternary (721ms)\ninfo: Triples/Ternary.lean:126:0: 'Triples.Ternary.affine_time' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Ternary.lean:158:0: 'Triples.Ternary.cap_time' depends on axioms: [propext, Classical.choice, Quot.sound]\n✔ [103/137] Built Triples.Switch (295ms)\nℹ [105/137] Built Triples.Support (1.0s)\ninfo: Triples/Support.lean:147:0: 'Triples.Twist.number' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Support.lean:175:0: 'Triples.Twist.reduction' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [106/137] Built Triples.SmallDegree (635ms)\ninfo: Triples/SmallDegree.lean:134:0: 'Triples.Matching.matching_formula' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [109/137] Built Triples.PlaneBound (504ms)\ninfo: Triples/PlaneBound.lean:141:0: 'Triples.Ternary.secant_bound' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [111/137] Built Triples.Affine (4.2s)\ninfo: Triples/Affine.lean:98:0: 'Triples.Affine.plane' depends on axioms: [propext, Classical.choice, Quot.sound]\n✔ [113/137] Built Triples.Rim (461ms)\nℹ [115/137] Built Triples.Packing (394ms)\ninfo: Triples/Packing.lean:163:0: 'Triples.Packing.greedy' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [117/137] Built Triples.Mixed (320ms)\ninfo: Triples/Mixed.lean:108:0: 'Triples.Switch.maximum_shape' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [119/137] Built Triples.Encode (312ms)\ninfo: Triples/Encode.lean:128:0: 'Triples.Packing.minimum' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [121/137] Built Triples.Exceptions (572ms)\ninfo: Triples/Exceptions.lean:114:0: 'Triples.Switch.local_time' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Exceptions.lean:115:0: 'Triples.Switch.switched' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Exceptions.lean:152:0: 'Triples.Switch.family' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [123/137] Built Triples.FullReduction (317ms)\ninfo: Triples/FullReduction.lean:78:0: 'Triples.Packing.complete_system' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [125/137] Built Triples.Thresholds (485ms)\ninfo: Triples/Thresholds.lean:101:0: 'Triples.Packing.three_values' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Thresholds.lean:102:0: 'Triples.Packing.distinguish' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Thresholds.lean:136:0: 'Triples.Packing.rational_gap' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [127/137] Built Triples.Choice (489ms)\ninfo: Triples/Choice.lean:71:0: 'Triples.Packing.omission' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Choice.lean:72:0: 'Triples.Packing.split_choice' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Choice.lean:112:0: 'Triples.Packing.delay' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Choice.lean:113:0: 'Triples.Packing.compare' depends on axioms: [propext, Classical.choice, Quot.sound]\ninfo: Triples/Choice.lean:145:0: 'Triples.Packing.recognition' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [129/137] Built Triples.Changes (166ms)\ninfo: Triples/Changes.lean:52:0: 'Triples.Packing.local_bound' depends on axioms: [propext, Classical.choice, Quot.sound]\nℹ [131/137] Built Triples.Unequal (18s)\ninfo: Triples/Unequal.lean:212:0: 'Triples.Unequal.two_times' depends on axioms: [propext, Classical.choice, Quot.sound]\n✔ [133/137] Built Triples (113ms)\n✔ [135/137] Built Solution (1.1s)\nBuild completed successfully (137 jobs).\n",
+     "stderr": ""}},
+   "judgement": "success"},
+  "build_challenge":
+  {"output":
+   {"proc":
+    {"stdout":
+     "⚠ [3/5] Built Challenge (359ms)\nwarning: Challenge.lean:187:8: declaration uses `sorry`\nwarning: Challenge.lean:191:8: declaration uses `sorry`\nwarning: Challenge.lean:196:8: declaration uses `sorry`\nwarning: Challenge.lean:200:8: declaration uses `sorry`\nwarning: Challenge.lean:205:8: declaration uses `sorry`\nwarning: Challenge.lean:213:8: declaration uses `sorry`\nwarning: Challenge.lean:220:8: declaration uses `sorry`\nwarning: Challenge.lean:229:8: declaration uses `sorry`\nwarning: Challenge.lean:243:8: declaration uses `sorry`\nwarning: Challenge.lean:251:8: declaration uses `sorry`\nwarning: Challenge.lean:257:8: declaration uses `sorry`\nwarning: Challenge.lean:265:8: declaration uses `sorry`\nwarning: Challenge.lean:272:8: declaration uses `sorry`\nwarning: Challenge.lean:281:8: declaration uses `sorry`\nwarning: Challenge.lean:289:8: declaration uses `sorry`\nwarning: Challenge.lean:298:8: declaration uses `sorry`\nwarning: Challenge.lean:313:8: declaration uses `sorry`\nBuild completed successfully (5 jobs).\n",
+     "stderr": ""}},
+   "judgement": "success"}},
+ "judgement": "accepted"}
