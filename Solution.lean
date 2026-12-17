@@ -598,9 +598,7 @@ theorem surplus (e : Arcs V) (p b c : V) (W : List V)
   rw [eq] at result
   exact (sameO _ _ _ _).trans result
 
-/-- Lemma 6 on the finite boards of Section 2. Outside Z only one pendant
-pair is allowed. The conclusion concerns actual visits, including the last. -/
-theorem extra (B : System V) (e : Arcs V) (Z : V → Prop)
+theorem extraTable (B : System V) (e : Arcs V) (Z : V → Prop)
     (wide : 3 ≤ count B Z) (cl : ∀ i j, Z i → Z j → e i j)
     (symm : ∀ i j, e i j ↔ e j i) (external : ∀ y x, ¬ Z y → e y x → Z x)
     (single : ∀ y x z w, ¬ Z y → e y x → ¬ Z z → e z w → y = z ∧ x = w) :
@@ -624,6 +622,180 @@ theorem extra (B : System V) (e : Arcs V) (Z : V → Prop)
   obtain ⟨v,bad,ok⟩ := Triples.bonus_clique pool pend external (Nat.le_refl (m+1)) _ race
   exact bad ok
 
+-- Only endpoints of arcs can affect routing. Embed that finite support
+-- in a table, leave all padding isolated, and pull the strategy back.
+section Relabel
+variable {W : Type} (f : V → W)
+
+def faithful (e : Arcs V) := ∀ i j, e i j →
+  (∀ x, f i = f x → i = x) ∧ (∀ x, f j = f x → j = x)
+
+def imageE (e : Arcs V) : Arcs W :=
+  fun u v => ∃ i j, e i j ∧ f i = u ∧ f j = v
+
+theorem restrictE (e : Arcs V) (h : faithful f e) (i j : V) :
+    faithful f (removeArc e i j) ∧
+    imageE f (removeArc e i j) = removeArc (imageE f e) (f i) (f j) := by
+  refine ⟨fun x y r => h x y r.1,?_⟩
+  funext u v
+  apply propext
+  constructor
+  · rintro ⟨a,b,⟨ab,other⟩,rfl,rfl⟩
+    exact ⟨⟨a,b,ab,rfl,rfl⟩,fun eq => other ⟨(h a b ab).1 i eq.1,(h a b ab).2 j eq.2⟩⟩
+  rintro ⟨⟨a,b,ab,rfl,rfl⟩,other⟩
+  exact ⟨a,b,⟨ab,fun eq => other ⟨congrArg f eq.1,congrArg f eq.2⟩⟩,rfl,rfl⟩
+
+theorem allowedE (e : Arcs V) (h : faithful f e) (d : Option V) (i j : V) (ij : e i j) :
+    mayStart (imageE f e) (d.map f) (f i) ↔ mayStart e d i := by
+  cases d with
+  | none => simp [mayStart]
+  | some a =>
+    have act : live (imageE f e) (f a) ↔ live e a := by
+      constructor
+      · rintro ⟨_,x,y,xy,xa,_⟩
+        exact ⟨y,(h x y xy).1 a xa ▸ xy⟩
+      rintro ⟨b,ab⟩
+      exact ⟨f b,a,b,ab,rfl,rfl⟩
+    have eq : f a = f i ↔ a=i :=
+      ⟨fun z => ((h i j ij).1 a z.symm).symm,congrArg f⟩
+    simp [mayStart,eq,act]
+
+theorem pullVisits (n : Nat) (e : Arcs V) (ok : faithful f e) (d : Option V)
+    (A : List W → Prop) (B : List V → Prop)
+    (pull : ∀ l, (∀ x ∈ l, ∀ y, f x = f y → x=y) → A (l.map f) → B l)
+    (won : nextX n (imageE f e) (d.map f) A) : nextX n e d B := by
+  induction n generalizing e d A B with
+  | zero => exact pull [] (by simp) won
+  | succ n ih =>
+    rw [nextX] at won ⊢
+    refine ⟨?_,?_⟩
+    · obtain ⟨_,_,may,x,y,xy,rfl,rfl⟩ := won.1
+      exact ⟨x,y,(allowedE f e ok d x y xy).mp may,xy⟩
+    intro i j may ij
+    have step := won.2 _ _ ((allowedE f e ok d i j ij).mpr may) ⟨i,j,ij,rfl,rfl⟩
+    obtain ⟨ok',erase⟩ := restrictE f e ok i j
+    rw [←erase] at step
+    rcases step with ⟨zero,done⟩|⟨_,_,free,⟨x,y,arc,rfl,rfl⟩,rest⟩
+    · exact .inl ⟨zero,pull [i] (by simpa using (ok i j ij).1) done⟩
+    have mv := (allowedE f _ ok' (some j) x y arc).mp free
+    obtain ⟨ok'',erase'⟩ := restrictE f _ ok' x y
+    rw [←erase'] at rest
+    refine .inr ⟨x,y,mv,arc,ih _ ok'' (some y) (fun t => A (f i::t)) _ ?_ rest⟩
+    intro l good yes
+    refine pull (i::l) ?_ yes
+    intro z mem
+    rcases List.mem_cons.mp mem with rfl|m
+    · exact (ok _ j ij).1
+    exact good z m
+end Relabel
+
+/-- Lemma 6. The ambient vertex type need not be finite. Outside Z
+there is at most one pendant pair. Visits include the last X move. -/
+theorem extra (e : Arcs V) (Z : List V) (nd : Z.Nodup)
+    (wide : 3 ≤ Z.length) (cl : ∀ i j, i ∈ Z → j ∈ Z → e i j)
+    (symm : ∀ i j, e i j ↔ e j i) (external : ∀ y x, y ∉ Z → e y x → x ∈ Z)
+    (single : ∀ y x z w, y ∉ Z → e y x → z ∉ Z → e z w → y = z ∧ x = w) :
+    nextX (Z.length + 1) e none
+      (fun l => ∃ p : V, ∀ x, visitsOf l x ≤ 1 + (if x = p then 1 else 0)) := by
+  obtain ⟨L,clean,sub,active⟩ : ∃ L : List V, L.Nodup ∧ Z ⊆ L ∧ ∀ x y, e x y → x ∈ L := by
+    by_cases h : ∃ x y, x ∉ Z ∧ e x y
+    · obtain ⟨x,y,nx,xy⟩ := h
+      refine ⟨x::Z,List.nodup_cons.mpr ⟨nx,nd⟩,fun _ m => List.mem_cons_of_mem _ m,?_⟩
+      intro a b ab
+      by_cases m : a ∈ Z
+      · exact List.mem_cons_of_mem _ m
+      exact List.mem_cons.mpr (.inl (single a b x y m ab nx xy).1)
+    exact ⟨Z,nd,fun _ m => m,fun a b ab =>
+      Classical.byContradiction fun na => h ⟨a,b,na,ab⟩⟩
+  let W := Sum {x : V // x ∈ L} (Fin 7)
+  let f : V → W := fun x => if h : x ∈ L then .inl ⟨x,h⟩ else .inr 0
+  have ident (x : V) (hx : x ∈ L) (y : V) (eq : f x = f y) : x=y := by
+    by_cases hy : y ∈ L
+    · have same : (⟨x,hx⟩ : {i // i ∈ L}) = ⟨y,hy⟩ :=
+        Sum.inl.inj (α:={i // i ∈ L}) (β:=Fin 7) (by simpa only [f,dite_eq_left hx,dite_eq_left hy] using eq)
+      exact congrArg Subtype.val same
+    simp [f,hx,hy] at eq
+  have inj : faithful f e :=
+    fun x y xy => ⟨ident x (active x y xy),ident y (active y x ((symm x y).mp xy))⟩
+  have lifted (A : List V) (d : A.Nodup) (s : A ⊆ L) : (A.map f).Nodup := by
+    apply List.pairwise_map.mpr
+    exact List.Pairwise.imp_of_mem (fun hx _ ne eq => ne (ident _ (s hx) _ eq)) d
+  let places := L.map f ++ (List.finRange 7).map (Sum.inr : Fin 7 → W)
+  have clean' : places.Nodup := by
+    refine List.nodup_append.mpr ⟨lifted L clean (fun _ h => h),?_,?_⟩
+    · exact List.Pairwise.map _ (fun _ _ ne eq => ne (Sum.inr.inj eq)) (List.nodup_finRange 7)
+    intro a ha b hb
+    obtain ⟨x,hx,rfl⟩ := List.mem_map.mp ha
+    obtain ⟨i,_,rfl⟩ := List.mem_map.mp hb
+    simp [f,hx]
+  have covers' : ∀ u, u ∈ places := by
+    rintro (⟨x,hx⟩|i)
+    · exact List.mem_append.mpr (.inl (List.mem_map.mpr ⟨x,hx,by simp [f,hx]⟩))
+    exact List.mem_append.mpr (.inr (List.mem_map.mpr ⟨i,List.mem_finRange _,rfl⟩))
+  let B : System W := ⟨places,[],clean',covers',by simp [places],by simp,by simp⟩
+  let T := fun x => x ∈ Z.map f
+  have mem (x : V) : T (f x) ↔ x ∈ Z := by
+    constructor
+    · intro a
+      obtain ⟨y,hy,eq⟩ := List.mem_map.mp a
+      exact ident y (sub hy) x eq ▸ hy
+    exact fun h => List.mem_map.mpr ⟨x,h,rfl⟩
+  have num : count B T = Z.length := by
+    letI := table B
+    change Triples.size T = _
+    rw [← Triples.members_size]
+    have eq : (Triples.members T).length = (Z.map f).length :=
+      Nat.le_antisymm ((Triples.members_nodup T).length_le_of_subset
+        (fun _ h => (Triples.mem_members T _).mp h))
+        ((lifted Z nd sub).length_le_of_subset (fun _ h => (Triples.mem_members T _).mpr h))
+    exact eq.trans (List.length_map f)
+  letI : DecidableEq W := fun _ _ => Classical.propDecidable _
+  have win : nextX (Z.length+1) (imageE f e) none
+      (fun l => ∃ p : W, ∀ x, visitsOf l x ≤ 1 + (if x = p then 1 else 0)) := by
+    rw [←num]
+    refine extraTable B _ T (num.symm ▸ wide) ?_ ?_ ?_ ?_
+    · intro a b m n
+      obtain ⟨x,hx,rfl⟩ := List.mem_map.mp m
+      obtain ⟨y,hy,rfl⟩ := List.mem_map.mp n
+      exact ⟨x,y,cl _ _ hx hy,rfl,rfl⟩
+    · intro a b
+      constructor <;> rintro ⟨x,y,xy,rfl,rfl⟩ <;> exact ⟨y,x,(symm x y).mp xy,rfl,rfl⟩
+    · rintro a b na ⟨x,y,xy,rfl,rfl⟩
+      exact (mem y).mpr (external x y (fun h => na ((mem x).mpr h)) xy)
+    rintro a b c d na ⟨x,y,xy,rfl,rfl⟩ nc ⟨u,v,uv,rfl,rfl⟩
+    obtain ⟨eq,eq'⟩ := single x y u v (fun h => na ((mem x).mpr h)) xy
+      (fun h => nc ((mem u).mpr h)) uv
+    exact ⟨congrArg f eq,congrArg f eq'⟩
+  refine pullVisits f _ e inj none
+    (fun l => ∃ p : W, ∀ x, visitsOf l x ≤ 1 + (if x = p then 1 else 0)) _ ?_ win
+  rintro l good ⟨a,cap⟩
+  have eq (x : V) : visitsOf (l.map f) (f x) = visitsOf l x := by
+    clear cap
+    induction l with
+    | nil => rfl
+    | cons i L ih =>
+      have same : f x = f i ↔ x=i :=
+        ⟨fun z => (good i (List.mem_cons_self) x z.symm).symm,congrArg f⟩
+      simp only [List.map_cons,visitsOf,ih (fun j hj => good j (List.mem_cons_of_mem _ hj)),same]
+  obtain ⟨p,one⟩ : ∃ p, ∀ x ∈ l, f x = a → x=p := by
+    by_cases seen : ∃ x ∈ l, f x = a
+    · obtain ⟨p,_,hp⟩ := seen
+      exact ⟨p,fun x hx e' => good x hx p (e'.trans hp.symm)⟩
+    obtain ⟨p,_⟩ := List.exists_mem_of_ne_nil Z (by intro z; rw [z] at wide; simp at wide)
+    exact ⟨p,fun x hx e' => False.elim (seen ⟨x,hx,e'⟩)⟩
+  refine ⟨p,fun x => ?_⟩
+  by_cases hx : x ∈ l
+  · have le := cap (f x)
+    rw [eq] at le
+    have same := one x hx
+    split <;> split at le <;> grind
+  have zero (L : List V) (no : x ∉ L) : visitsOf L x = 0 := by
+    induction L with
+    | nil => rfl
+    | cons i L ih => simp at no; simp [visitsOf,ih no.2,no.1]
+  rw [zero l hx]
+  exact Nat.zero_le _
+
 /-- Theorem 7. Point-transitive Steiner systems. -/
 theorem symmetric (B : System V) (all : ∀ a, universal B a)
     (sym : transitive B) (m : Nat) (I : alpha B m) :
@@ -642,7 +814,22 @@ theorem affine (k : Nat) :
       ((∃ S, cap S ∧ count B S = m) ∧ (∀ S, cap S → count B S ≤ m)) ∧
       exactTime B.lines (4*3^(k+2)-3+2*m) ∧
       ∀ x y, opens B.lines (4*3^(k+2)-3+2*m) (x,y) ↔ x = y := by
-  obtain ⟨m,largest,ex,op⟩ := Triples.Ternary.cap_time k
+  obtain ⟨m,I⟩ := Triples.independence_exists (Sq:=Triples.Ternary.Point k)
+  have largest : Triples.Ternary.Largest k m := by
+    unfold Triples.Ternary.Largest
+    simp only [← Triples.Ternary.cap_iff_free]
+    exact I
+  obtain ⟨S,ok,num⟩ := I.1
+  have bound := Triples.Ternary.secant_bound (k:=k) ok
+  have big : 7 ≤ 3^(k+2) := by
+    rw [← Triples.Ternary.count, Triples.Table.order]
+    omega
+  have th : Triples.threshold (Triples.Ternary.Point k) m = m := by
+    rw [Triples.threshold,Triples.Ternary.count,Nat.min_def]
+    split <;> omega
+  have sol := Triples.design Triples.Quasigroup.sts (Triples.Ternary.transitive k) I
+  rw [th,Triples.deadline,Triples.Ternary.count] at sol
+  obtain ⟨ex,op⟩ := sol
   refine ⟨systemOf (Triples.Ternary.Point k),m,Triples.Ternary.count k,?_,largest,
     (sameExact (V:=Triples.Ternary.Point k) _).mpr ex,?_⟩
   · exact fun _ _ _ => Triples.Ternary.lines

@@ -238,13 +238,13 @@ theorem surplus (e : Arcs V) (p b c : V) (W : List V)
       let rest := selected (fun i => i ≠ p) l
       rest.Nodup ∧ ∀ i ∈ rest, i ∈ W ∧ e b i ∧ e c i) ↔ n ≤ s+t+spare := by sorry
 
-/-- Lemma 6 on the finite boards of Section 2. Outside Z only one pendant
-pair is allowed. The conclusion concerns actual visits, including the last. -/
-theorem extra (B : System V) (e : Arcs V) (Z : V → Prop)
-    (wide : 3 ≤ count B Z) (cl : ∀ i j, Z i → Z j → e i j)
-    (symm : ∀ i j, e i j ↔ e j i) (external : ∀ y x, ¬ Z y → e y x → Z x)
-    (single : ∀ y x z w, ¬ Z y → e y x → ¬ Z z → e z w → y = z ∧ x = w) :
-    nextX (count B Z + 1) e none
+/-- Lemma 6. The ambient vertex type need not be finite. Outside Z
+there is at most one pendant pair. Visits include the last X move. -/
+theorem extra (e : Arcs V) (Z : List V) (nd : Z.Nodup)
+    (wide : 3 ≤ Z.length) (cl : ∀ i j, i ∈ Z → j ∈ Z → e i j)
+    (symm : ∀ i j, e i j ↔ e j i) (external : ∀ y x, y ∉ Z → e y x → x ∈ Z)
+    (single : ∀ y x z w, y ∉ Z → e y x → z ∉ Z → e z w → y = z ∧ x = w) :
+    nextX (Z.length + 1) e none
       (fun l => ∃ p : V, ∀ x, visitsOf l x ≤ 1 + (if x = p then 1 else 0)) := by sorry
 
 /-- Theorem 7. Point-transitive Steiner systems. -/
